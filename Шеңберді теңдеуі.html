@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>Шеңбердің теңдеуі</title>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: white;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: 1100px;
+    height: 600px;
+    display: flex;
+    gap: 20px;
+}
+
+.card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.left {
+    width: 40%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.right {
+    width: 60%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+canvas {
+    background: #020617;
+    border-radius: 15px;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.formula {
+    font-size: 26px;
+    line-height: 1.8;
+}
+
+.controls {
+    margin-top: 20px;
+}
+
+.slider {
+    margin-bottom: 15px;
+}
+
+input[type=range] {
+    width: 100%;
+}
+
+.value {
+    float: right;
+    color: #38bdf8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT -->
+    <div class="card left">
+        <div>
+            <h2>Шеңбердің теңдеуі</h2>
+            <div class="formula" id="formula"></div>
+        </div>
+
+        <div class="controls">
+            <div class="slider">
+                a: <span id="aVal" class="value">0</span>
+                <input type="range" id="a" min="-10" max="10" value="0">
+            </div>
+
+            <div class="slider">
+                b: <span id="bVal" class="value">0</span>
+                <input type="range" id="b" min="-10" max="10" value="0">
+            </div>
+
+            <div class="slider">
+                R: <span id="rVal" class="value">5</span>
+                <input type="range" id="r" min="1" max="10" value="5">
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="card right">
+        <canvas id="canvas" width="500" height="500"></canvas>
+    </div>
+
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const scale = 25;
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2;
+
+function drawAxes() {
+    ctx.strokeStyle = "#1f2937";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i < canvas.width; i += scale) {
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i, canvas.height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, i);
+        ctx.lineTo(canvas.width, i);
+        ctx.stroke();
+    }
+
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(0, centerY);
+    ctx.lineTo(canvas.width, centerY);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(centerX, 0);
+    ctx.lineTo(centerX, canvas.height);
+    ctx.stroke();
+}
+
+function drawCircle(a, b, r) {
+    ctx.beginPath();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+
+    ctx.arc(
+        centerX + a * scale,
+        centerY - b * scale,
+        r * scale,
+        0,
+        Math.PI * 2
+    );
+    ctx.stroke();
+
+    // центр нүкте
+    ctx.fillStyle = "#f43f5e";
+    ctx.beginPath();
+    ctx.arc(centerX + a*scale, centerY - b*scale, 5, 0, Math.PI*2);
+    ctx.fill();
+}
+
+function formatNice(val) {
+    if (val > 0) return `- ${val}`;
+    if (val < 0) return `+ ${Math.abs(val)}`;
+    return "";
+}
+
+function update() {
+    const a = +document.getElementById("a").value;
+    const b = +document.getElementById("b").value;
+    const r = +document.getElementById("r").value;
+
+    document.getElementById("aVal").innerText = a;
+    document.getElementById("bVal").innerText = b;
+    document.getElementById("rVal").innerText = r;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawAxes();
+    drawCircle(a, b, r);
+
+    // 1️⃣ бастапқы
+    const raw = `(x - (${a}))^2 + (y - (${b}))^2 = ${r}^2`;
+
+    // 2️⃣ ықшамдалған
+    const nice = `(x ${formatNice(a)})^2 + (y ${formatNice(b)})^2 = ${r*r}`;
+
+    const formula = `
+    \\[
+    ${raw}
+    \\]
+    \\[
+    ${nice}
+    \\]
+    `;
+
+    document.getElementById("formula").innerHTML = formula;
+
+    MathJax.typeset();
+}
+
+document.querySelectorAll("input").forEach(el => {
+    el.addEventListener("input", update);
+});
+
+update();
+</script>
+
+</body>
+</html>
